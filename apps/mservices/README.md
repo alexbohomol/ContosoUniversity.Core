@@ -186,8 +186,9 @@ DELETE /api/students/{externalId}
 
 ### Prerequisites
 
-- .NET SDK compatible with the solution target framework.
+- .NET 11 SDK (11.0.100 or later in the 11.0 SDK series).
 - Docker with Docker Compose support.
+- PowerShell (`pwsh`) for Playwright browser installation in the acceptance and system test projects.
 - Local developer HTTPS certificate tooling if HTTPS container access is needed.
 
 Implementation-wide settings are defined in [.editorconfig](.editorconfig) and [Directory.Build.props](Directory.Build.props). The former owns formatting and analyzer conventions; the latter sets the target framework and enforces code style and analyzer warnings during builds.
@@ -258,6 +259,12 @@ cd path/to/TestProject
 dotnet restore
 dotnet build --no-restore
 dotnet test --no-build
+```
+
+For the acceptance and system test projects, install Playwright browsers after building. Run this command from the test project directory.
+
+```bash
+pwsh bin/Debug/net11.0/playwright.ps1 install --with-deps
 ```
 
 Do not run `dotnet test` at solution scope. Test projects can execute in parallel and compete for the same Docker Compose resources. When broader verification is needed, run the relevant unit, integration, e2e, and system projects sequentially from their respective directories.

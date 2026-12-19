@@ -39,7 +39,7 @@ Read more: [apps/mservices/README.md](apps/mservices/README.md)
 
 The repository currently uses:
 
-- .NET 10 target framework across the application solutions.
+- .NET 11 target framework across the application solutions.
 - ASP.NET Core MVC and Minimal APIs.
 - Entity Framework Core with SQL Server.
 - MediatR and FluentValidation for application workflows and validation.
@@ -58,7 +58,7 @@ Each implementation has its own solution, Docker Compose setup, and README:
 
 At a high level, the expected prerequisites are:
 
-- .NET SDK compatible with the repository target framework.
+- .NET 11 SDK (11.0.100 or later in the 11.0 SDK series).
 - Docker with Docker Compose support.
 - A developer HTTPS certificate when running the MVC application in containers.
 
@@ -108,7 +108,7 @@ The test fixture then starts existing images without spending its startup timeou
 Build the selected e2e or system test project, then run its generated Playwright installer from that test project's directory:
 
 ```bash
-pwsh bin/Debug/net10.0/playwright.ps1 install
+pwsh bin/Debug/net11.0/playwright.ps1 install
 ```
 
 Rerun the project-scoped test after the browser installation completes.
