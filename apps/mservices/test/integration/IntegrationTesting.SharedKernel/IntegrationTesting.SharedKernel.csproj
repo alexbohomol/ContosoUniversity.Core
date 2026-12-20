@@ -10,6 +10,8 @@
         <PackageReference Include="FluentAssertions" />
         <PackageReference Include="MassTransit.RabbitMQ" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <!-- SqlClient 8.0.0 otherwise resolves 10.0.15 (GHSA-jhxf-6qff-p2jg). -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" />
         <PackageReference Include="Microsoft.Data.SqlClient" />
         <PackageReference Include="RabbitMQ.Client" />
         <PackageReference Include="Testcontainers.MsSql" />
