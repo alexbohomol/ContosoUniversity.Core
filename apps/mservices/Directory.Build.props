@@ -14,8 +14,4 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
-    <ItemGroup>
-        <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6527-9fp8-r4x6" />
-    </ItemGroup>
-
 </Project>
