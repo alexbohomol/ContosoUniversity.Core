@@ -381,6 +381,10 @@ resource "aws_lb_target_group" "web_tg" {
   protocol    = "HTTP"
   vpc_id      = module.networking.vpc_id
   target_type = "ip"
+
+  # New MVC processes accumulated requests well after ECS reported steady state.
+  slow_start = 120
+
   health_check {
     path                = "/health/readiness"
     interval            = 15

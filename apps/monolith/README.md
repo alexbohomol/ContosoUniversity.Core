@@ -246,6 +246,8 @@ qa-aws-ecs.mnlth.university.contoso.name
 
 Terraform defines web scaling settings in [autoscaling.tf](iac/envs/qa-aws-ecs/autoscaling.tf). The web service starts with 2 tasks and its desired count scales between 2 and 10 while running. Rolling deployments can temporarily run additional tasks above that desired count. Only the web service is autoscaled; SQL Server and the one-off migrator are excluded.
 
+The [capacity analysis for #292](https://github.com/alexbohomol/ContosoUniversity.Core/issues/292#issuecomment-8131528325) found that slower new tasks reached latency recovery markers 113–158 seconds after the scaling command, compared with 50–58 seconds to ECS steady state. [ALB slow start](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#slow-start-mode) ramps traffic to new healthy targets over 120 seconds when an established healthy target is available. Initial targets joining an empty group can receive full traffic immediately.
+
 Two target tracking policies use average load across web tasks:
 
 - ALB requests per target: 50 requests per second, expressed as 3,000 requests per target per minute.
