@@ -116,6 +116,8 @@ jobs:
   run_web:
     if: ${{ always() && needs.get_image_tag.result == 'success' && (inputs.update_web_only || needs.run_mssql_migrator.result == 'success') }}
     name: Run web-service
+    env:
+      RUNNING_MIN: 2
     needs: [run_mssql_migrator, get_image_tag]
     environment:
       name: qa-aws-ecs
@@ -138,6 +140,8 @@ jobs:
 
       - name: Prepare web autoscaling
         id: web-scaling
+        env:
+          WEB_ONLY: ${{ inputs.update_web_only }}
         shell: bash
         run: |
           set -euo pipefail
@@ -145,15 +149,22 @@ jobs:
           TARGET=$(aws application-autoscaling describe-scalable-targets \
             --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
             --resource-ids "$RESOURCE_ID" --query 'ScalableTargets[0]' --output json)
-          MIN=$(jq -er '.MinCapacity' <<< "$TARGET")
           MAX=$(jq -er '.MaxCapacity' <<< "$TARGET")
+          if (( RUNNING_MIN > MAX )); then
+            echo "::error::Web minimum exceeds the autoscaling maximum."
+            exit 1
+          fi
           aws application-autoscaling register-scalable-target \
             --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
-            --resource-id "$RESOURCE_ID" \
+            --resource-id "$RESOURCE_ID" --min-capacity 0 \
             --suspended-state DynamicScalingInSuspended=true,DynamicScalingOutSuspended=true,ScheduledScalingSuspended=true
           CURRENT=$(aws ecs describe-services --cluster contoso-mnlth-cluster \
             --services contoso-mnlth-web-service --query 'services[0].desiredCount' --output text)
-          DESIRED=$(jq -n --argjson current "$CURRENT" --argjson min "$MIN" --argjson max "$MAX" \
+          if [[ "$WEB_ONLY" == true && "$CURRENT" == 0 ]]; then
+            echo "::error::Web is stopped. Run with update_web_only disabled to start SQL Server and migrate first."
+            exit 1
+          fi
+          DESIRED=$(jq -n --argjson current "$CURRENT" --argjson min "$RUNNING_MIN" --argjson max "$MAX" \
             '[$current, $min] | max | [., $max] | min')
           echo "desired_count=$DESIRED" >> "$GITHUB_OUTPUT"
 
@@ -180,4 +191,5 @@ jobs:
           aws application-autoscaling register-scalable-target \
             --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
             --resource-id service/contoso-mnlth-cluster/contoso-mnlth-web-service \
+            --min-capacity "$RUNNING_MIN" \
             --suspended-state DynamicScalingInSuspended=false,DynamicScalingOutSuspended=false,ScheduledScalingSuspended=false

@@ -323,8 +323,13 @@ resource "aws_ecs_service" "mssql_service" {
   name            = "${var.app_name}-mssql-service"
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.mssql_task.arn
-  # desired_count defaults to 0 to prevent service from starting
-  launch_type = "FARGATE"
+  desired_count   = 0
+  launch_type     = "FARGATE"
+
+  lifecycle {
+    # Run and Stop own the count after service creation.
+    ignore_changes = [desired_count]
+  }
 
   network_configuration {
     subnets          = module.networking.subnet_ids
@@ -343,11 +348,11 @@ resource "aws_ecs_service" "web_service" {
   name            = "${var.app_name}-web-service"
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.web_task.arn
-  desired_count   = local.web_scaling.min_capacity
+  desired_count   = 0
   launch_type     = "FARGATE"
 
   lifecycle {
-    # Application Auto Scaling owns the count after service creation.
+    # Run, Stop and Application Auto Scaling own the count after service creation.
     ignore_changes = [desired_count]
   }
 

@@ -30,6 +30,7 @@ jobs:
           aws application-autoscaling register-scalable-target \
             --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
             --resource-id service/contoso-mnlth-cluster/contoso-mnlth-web-service \
+            --min-capacity 0 \
             --suspended-state DynamicScalingInSuspended=true,DynamicScalingOutSuspended=true,ScheduledScalingSuspended=true
 
       - name: 📝 Render task definition

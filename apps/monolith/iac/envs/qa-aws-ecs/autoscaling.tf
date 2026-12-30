@@ -1,6 +1,5 @@
 locals {
   web_scaling = {
-    min_capacity        = 2
     max_capacity        = 10
     requests_per_second = 50
     cpu_target          = 60
@@ -10,11 +9,22 @@ locals {
 }
 
 resource "aws_appautoscaling_target" "web" {
-  min_capacity       = local.web_scaling.min_capacity
+  min_capacity       = 0
   max_capacity       = local.web_scaling.max_capacity
   resource_id        = "service/${aws_ecs_cluster.cluster.name}/${aws_ecs_service.web_service.name}"
   scalable_dimension = "ecs:service:DesiredCount"
   service_namespace  = "ecs"
+
+  suspended_state {
+    dynamic_scaling_in_suspended  = true
+    dynamic_scaling_out_suspended = true
+    scheduled_scaling_suspended   = true
+  }
+
+  lifecycle {
+    # Run and Stop own the minimum and suspension after provisioning.
+    ignore_changes = [min_capacity, suspended_state]
+  }
 }
 
 resource "aws_appautoscaling_policy" "web_requests" {
