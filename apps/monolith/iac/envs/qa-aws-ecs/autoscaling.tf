@@ -8,8 +8,8 @@ locals {
   }
 
   fast_scale_out = {
-    threshold_rps = 75
-    critical_rps  = 100
+    threshold_rps = 50
+    critical_rps  = 75
     cooldown      = 120
   }
 

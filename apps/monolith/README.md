@@ -244,7 +244,7 @@ qa-aws-ecs.mnlth.university.contoso.name
 
 ### Web autoscaling
 
-Provision creates both ECS services with zero desired tasks. [Terraform](iac/envs/qa-aws-ecs/autoscaling.tf) registers the web scaling target with a minimum of zero and scaling suspended. The [Run workflow](../../.github/workflows/deploy-mnlth-qa-aws-ecs-run.yml) sets the running minimum to 2. Terraform sets the maximum to 10. Rolling deployments can temporarily run additional tasks above that desired count. Only the web service is autoscaled; SQL Server and the one-off migrator are excluded.
+Provision creates both ECS services with zero desired tasks. [Terraform](iac/envs/qa-aws-ecs/autoscaling.tf) registers the web scaling target with a minimum of zero and scaling suspended. The [Run workflow](../../.github/workflows/deploy-mnlth-qa-aws-ecs-run.yml) sets the running minimum to 4. Terraform sets the maximum to 10. Rolling deployments can temporarily run additional tasks above that desired count. Only the web service is autoscaled; SQL Server and the one-off migrator are excluded.
 
 The [capacity analysis for #292](https://github.com/alexbohomol/ContosoUniversity.Core/issues/292#issuecomment-8131528325) found that slower new tasks reached latency recovery markers 113–158 seconds after the scaling command, compared with 50–58 seconds to ECS steady state. [ALB slow start](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#slow-start-mode) ramps traffic to new healthy targets over 120 seconds when an established healthy target is available. Initial targets joining an empty group can receive full traffic immediately.
 
@@ -259,8 +259,8 @@ A separate CloudWatch alarm triggers a scale-out-only step policy after one brea
 
 | Requests per target in one minute | Average requests/s per target | Requested capacity increase |
 |---|---|---|
-| 4,500 to under 6,000 | 75 to under 100 | 50% |
-| 6,000 or more | 100 or more | 100% |
+| 3,000 to under 4,500 | 50 to under 75 | 50% |
+| 4,500 or more | 75 or more | 100% |
 
 The step policy has a 120-second cooldown and requests at least one additional task, subject to the 10-task maximum. The one-minute window excludes metric reporting, alarm processing, task startup and ALB slow start. After creation, Terraform preserves the web desired count, scaling minimum, and suspension state managed by Run, Stop, and Application Auto Scaling.
 
