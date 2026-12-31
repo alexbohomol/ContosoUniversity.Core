@@ -6,6 +6,15 @@ locals {
     scale_out_cooldown  = 60
     scale_in_cooldown   = 300
   }
+
+  fast_scale_out = {
+    threshold_rps = 75
+    critical_rps  = 100
+    cooldown      = 120
+  }
+
+  # Step bounds are offsets from the alarm threshold in requests per target per minute.
+  critical_request_offset = (local.fast_scale_out.critical_rps - local.fast_scale_out.threshold_rps) * 60
 }
 
 resource "aws_appautoscaling_target" "web" {
@@ -63,4 +72,51 @@ resource "aws_appautoscaling_policy" "web_cpu" {
       predefined_metric_type = "ECSServiceAverageCPUUtilization"
     }
   }
+}
+
+resource "aws_appautoscaling_policy" "web_fast_scale_out" {
+  name               = "${var.app_name}-web-fast-scale-out"
+  policy_type        = "StepScaling"
+  resource_id        = aws_appautoscaling_target.web.resource_id
+  scalable_dimension = aws_appautoscaling_target.web.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.web.service_namespace
+
+  step_scaling_policy_configuration {
+    adjustment_type          = "PercentChangeInCapacity"
+    min_adjustment_magnitude = 1
+    metric_aggregation_type  = "Average"
+    cooldown                 = local.fast_scale_out.cooldown
+
+    step_adjustment {
+      metric_interval_lower_bound = 0
+      metric_interval_upper_bound = local.critical_request_offset
+      scaling_adjustment          = 50
+    }
+
+    step_adjustment {
+      metric_interval_lower_bound = local.critical_request_offset
+      scaling_adjustment          = 100
+    }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "web_fast_scale_out" {
+  alarm_name          = "${var.app_name}-web-fast-scale-out"
+  alarm_description   = "Scale out the web service on a single minute of elevated requests per target."
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "RequestCountPerTarget"
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 1
+  datapoints_to_alarm = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold           = local.fast_scale_out.threshold_rps * 60
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    LoadBalancer = aws_lb.web_alb.arn_suffix
+    TargetGroup  = aws_lb_target_group.web_tg.arn_suffix
+  }
+
+  alarm_actions = [aws_appautoscaling_policy.web_fast_scale_out.arn]
 }

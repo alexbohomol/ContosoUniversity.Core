@@ -253,7 +253,18 @@ Two target tracking policies use average load across web tasks:
 - ALB requests per target: 50 requests per second, expressed as 3,000 requests per target per minute.
 - ECS CPU utilization: 60%.
 
-Either policy can trigger scale-out. Scale-in requires both policies to allow it. Scale-out and scale-in cooldowns are 60 and 300 seconds respectively. These are utilization targets, not hard request limits or immediate scaling guarantees. After creation, Terraform preserves the web desired count, scaling minimum, and suspension state managed by Run, Stop, and Application Auto Scaling.
+Either tracking policy can trigger scale-out. Only these two policies control scale-in, and both must allow it. Their scale-out and scale-in cooldowns are 60 and 300 seconds respectively.
+
+A separate CloudWatch alarm triggers a scale-out-only step policy after one breaching minute of ALB traffic. Missing data counts as non-breaching.
+
+| Requests per target in one minute | Average requests/s per target | Requested capacity increase |
+|---|---|---|
+| 4,500 to under 6,000 | 75 to under 100 | 50% |
+| 6,000 or more | 100 or more | 100% |
+
+The step policy has a 120-second cooldown and requests at least one additional task, subject to the 10-task maximum. The one-minute window excludes metric reporting, alarm processing, task startup and ALB slow start. After creation, Terraform preserves the web desired count, scaling minimum, and suspension state managed by Run, Stop, and Application Auto Scaling.
+
+The provisioning identity needs permission to manage the additional CloudWatch alarm.
 
 ### Run workflow
 
