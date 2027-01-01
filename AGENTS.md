@@ -31,7 +31,8 @@ When documentation and implementation disagree, verify the implementation and up
 4. Use the matching repository skill for detailed testing, container, CI, deployment, analysis, or documentation workflows.
 5. Do not hardcode secrets, credentials, tokens, certificate material, or machine-specific absolute paths.
 6. Write committed documentation in English unless explicitly requested otherwise.
-7. Before finishing, report the checks run, their results, and any checks that could not be run.
+7. Read and follow [CONTRIBUTING.md](CONTRIBUTING.md) before creating a branch, committing changes, or opening a pull request.
+8. Before finishing, report the checks run, their results, and any checks that could not be run.
 
 ## Build entry points
 
