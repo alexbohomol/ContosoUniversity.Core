@@ -323,8 +323,13 @@ resource "aws_ecs_service" "mssql_service" {
   name            = "${var.app_name}-mssql-service"
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.mssql_task.arn
-  # desired_count defaults to 0 to prevent service from starting
-  launch_type = "FARGATE"
+  desired_count   = 0
+  launch_type     = "FARGATE"
+
+  lifecycle {
+    # Run and Stop own the count after service creation.
+    ignore_changes = [desired_count]
+  }
 
   network_configuration {
     subnets          = module.networking.subnet_ids
@@ -343,8 +348,13 @@ resource "aws_ecs_service" "web_service" {
   name            = "${var.app_name}-web-service"
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.web_task.arn
-  # desired_count defaults to 0 to prevent service from starting
-  launch_type = "FARGATE"
+  desired_count   = 0
+  launch_type     = "FARGATE"
+
+  lifecycle {
+    # Run, Stop and Application Auto Scaling own the count after service creation.
+    ignore_changes = [desired_count]
+  }
 
   network_configuration {
     subnets          = module.networking.subnet_ids
@@ -376,6 +386,10 @@ resource "aws_lb_target_group" "web_tg" {
   protocol    = "HTTP"
   vpc_id      = module.networking.vpc_id
   target_type = "ip"
+
+  # New MVC processes accumulated requests well after ECS reported steady state.
+  slow_start = 120
+
   health_check {
     path                = "/health/readiness"
     interval            = 15

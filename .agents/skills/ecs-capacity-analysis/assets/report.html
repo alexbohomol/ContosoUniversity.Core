@@ -1,0 +1,142 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>@@TITLE@@</title><style>body{margin:auto;max-width:1070px;padding:3vw;color:#163049;font:17px/1.56 -apple-system,BlinkMacSystemFont,Arial,sans-serif}h1,h2,h3{line-height:1.2;letter-spacing:-.02em;break-after:avoid}h1{font-size:2.45em;border-top:7px solid #067c79;padding-top:25px}h1+p{color:#076761;font-weight:bold}h2{border-top:1px solid #bbced6;padding-top:24px;margin-top:48px}h3{margin-top:32px;color:#0a6869}a{color:#145da3}table{border-collapse:collapse;font-size:.86em;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #d6e1e7}th{background:#163049;color:white}td:first-child,th:first-child{text-align:left;font-weight:600}tr:nth-child(even){background:#eff6f7}div{overflow-x:auto}tr,figure{break-inside:avoid}figure{margin:20px 0;background:#f5f8fb;padding:14px;border-radius:9px}figcaption{font-size:.84em}svg{display:block;width:100%}nav{position:sticky;top:0;background:white;padding:12px 0;border-bottom:1px solid #ddd}nav a{margin-right:18px;font-size:14px}h2{scroll-margin-top:75px}@media print{nav{display:none}body{font-size:11pt}table{font-size:8pt}th{color:#163049}div{overflow:visible}h2{break-before:page}}.overview{margin:18px 0}.overview button{display:block;width:100%;padding:0;background:transparent;border:none;cursor:zoom-in}.overview img{display:block;width:100%;height:auto}.overview button[aria-expanded=true]{width:var(--w,2160px);cursor:zoom-out}.overview figcaption{margin-top:8px}@media print{.overview button[aria-expanded=true]{width:100%}.hint{display:none}}#runtime{scroll-margin-top:85px}h4{font-size:1.12em;break-after:avoid}#sql{scroll-margin-top:85px}h4{font-size:1.12em;break-after:avoid}
+@media screen {
+  :root { color-scheme: light; --surface:#fff; --edge:#c5d2de; --focus:#145da3 }
+  body,nav { background:var(--surface) }
+  nav { z-index:5; display:flex; align-items:center; gap:16px; border-color:var(--edge) }
+  nav .links { display:flex; align-items:center; flex:1; overflow-x:auto; white-space:nowrap }
+  nav label { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600 }
+  #theme { font:inherit; padding:7px 9px; border-radius:7px; border:1px solid var(--edge); background-color:var(--surface); color:inherit; cursor:pointer }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+  html[data-theme=dark] { color-scheme:dark; --surface:#101923; --edge:#3a5064; --focus:#82bcff }
+  html[data-theme=dark] body { color:#e3edf6 }
+  html[data-theme=dark] h1 { border-color:#46cebd }
+  html[data-theme=dark] :is(h1+p,h3) { color:#70dfcf }
+  html[data-theme=dark] a { color:#93c7ff }
+  html[data-theme=dark] :is(h2,td,th) { border-color:var(--edge) }
+  html[data-theme=dark] th { background:#29435c }
+  html[data-theme=dark] tr:nth-child(even) { background:#182937 }
+  html[data-theme=dark] figure { background:#182533 }
+  html[data-theme=dark] svg [fill="#163049"] { fill:#e3edf6 }
+  html[data-theme=dark] svg [fill="#008075"] { fill:#4cdeca }
+  html[data-theme=dark] svg [stroke="#008075"] { stroke:#4cdeca }
+  html[data-theme=dark] svg [fill="#1c5894"] { fill:#82bcff }
+  html[data-theme=dark] svg [stroke="#1c5894"] { stroke:#82bcff }
+  html[data-theme=dark] svg [fill="#b34443"] { fill:#ff938d }
+  html[data-theme=dark] svg [stroke="#b34443"] { stroke:#ff938d }
+  html[data-theme=dark] svg [fill="#763aa3"] { fill:#d7a6ff }
+  html[data-theme=dark] svg [stroke="#763aa3"] { stroke:#d7a6ff }
+  html[data-theme=dark] svg [fill="#007d68"] { fill:#53ddbd }
+  html[data-theme=dark] svg [stroke="#007d68"] { stroke:#53ddbd }
+  html[data-theme=dark] svg [fill="#155f9e"] { fill:#81c1ff }
+  html[data-theme=dark] svg [stroke="#155f9e"] { stroke:#81c1ff }
+  html[data-theme=dark] svg [fill="#b4443c"] { fill:#ff9589 }
+  html[data-theme=dark] svg [stroke="#b4443c"] { stroke:#ff9589 }
+  html[data-theme=dark] svg [fill="#ab4629"] { fill:#ffa280 }
+  html[data-theme=dark] svg [stroke="#ab4629"] { stroke:#ffa280 }
+  html[data-theme=dark] svg [fill="#336299"] { fill:#8cbdff }
+  html[data-theme=dark] svg [stroke="#336299"] { stroke:#8cbdff }
+  html[data-theme=dark] svg [fill="#00796a"] { fill:#59dccd }
+  html[data-theme=dark] svg [stroke="#00796a"] { stroke:#59dccd }
+  html[data-theme=dark] svg [fill="#ad5e0a"] { fill:#ffc674 }
+  html[data-theme=dark] svg [stroke="#ad5e0a"] { stroke:#ffc674 }
+  html[data-theme=dark] svg [fill="#6c4ebd"] { fill:#c4a7ff }
+  html[data-theme=dark] svg [stroke="#6c4ebd"] { stroke:#c4a7ff }
+  html[data-theme=dark] svg [stroke="#dae3ec"] { stroke:#374b60 }
+  html[data-theme=dark] svg [stroke="#d5dee4"] { stroke:#374b60 }
+  html[data-theme=dark] svg [stroke="#dbe5ec"] { stroke:#374b60 }
+  html[data-theme=dark] svg [stroke="#c4d4e0"] { stroke:#536980 }
+  html[data-theme=dark] svg [stroke="#899cac"] { stroke:#768da4 }
+  html[data-theme=dark] svg [stroke="#b9cad5"] { stroke:#536980 }
+  html[data-theme=dark] svg [fill="#f9dfad"] { fill:#765020 }
+  html[data-theme=dark] svg [stroke="#ac6310"] { stroke:#ffc97c }
+}
+@media screen and (max-width:650px) {
+  nav {flex-direction:column-reverse;align-items:stretch;gap:6px;padding:6px 0}
+  nav label {align-self:flex-end}
+  nav .links {flex:auto;padding:3px}
+  h2,#runtime,#sql {scroll-margin-top:105px}
+}
+@media print {html {color-scheme:light} th {background:white}}
+@media screen {
+  nav .links a {margin-right:5px; padding:5px 8px; border-radius:5px; text-decoration:none}
+  nav .links a:hover {text-decoration:underline}
+  nav .links a[aria-current="location"] {background:#dbf3ef;color:#005e58;box-shadow:inset 0 -3px #087b72}
+  html[data-theme=dark] nav .links a[aria-current="location"] {background:#163e40;color:#9df7e7;box-shadow:inset 0 -3px #59dccd}
+  nav .links a:focus-visible {outline-offset:-2px}
+}
+@media screen{main [id]{scroll-margin-top:90px}}@media screen and (max-width:650px){main [id]{scroll-margin-top:110px}}
+</style><script>
+(() => {
+  const key = 'ecs-capacity.theme';
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  let mode = 'system';
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === 'dark' || saved === 'light') mode = saved;
+  } catch {}
+  function apply() {
+    document.documentElement.dataset.theme = mode === 'system' ? (system.matches ? 'dark' : 'light') : mode;
+  }
+  apply();
+  system.addEventListener('change', apply);
+  document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('theme');
+    select.value = mode;
+    select.addEventListener('change', () => {
+      mode = select.value;
+      apply();
+      try {
+        if (mode === 'system') localStorage.removeItem(key);
+        else localStorage.setItem(key, mode);
+      } catch {}
+    });
+  });
+})();
+</script><nav aria-label="Report sections"><div class="links">@@NAV@@</div><label for="theme">Theme<select id="theme"><option value="system" selected>System</option><option value="dark">Dark</option><option value="light">Light</option></select></label></nav><main>@@BODY@@</main><script>
+(() => {
+  const nav = document.querySelector('nav');
+  const strip = nav.querySelector('.links');
+  const items = Array.from(strip.querySelectorAll('a[href^="#"]'), link => ({
+    link, section: document.getElementById(link.hash.slice(1))
+  }));
+  let current, scheduled = false;
+  function sync() {
+    scheduled = false;
+    const line = Math.max(nav.getBoundingClientRect().bottom + 18, 90);
+    let selected = items[0].link;
+    for (const {link, section} of items) {
+      if (section.getBoundingClientRect().top > line) break;
+      selected = link;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      selected = items[items.length - 1].link;
+    }
+    if (selected !== current) {
+      if (current) current.removeAttribute('aria-current');
+      selected.setAttribute('aria-current', 'location');
+      current = selected;
+    } else return;
+    const bounds = strip.getBoundingClientRect();
+    const active = selected.getBoundingClientRect();
+    if (active.left < bounds.left || active.right > bounds.right) {
+      strip.scrollLeft += active.left - bounds.left - (strip.clientWidth - active.width) / 2;
+    }
+  }
+  function schedule() {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(sync);
+    }
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  for (const event of ['resize','pageshow','hashchange','load']) {
+    window.addEventListener(event, () => {
+      if (current) current.removeAttribute('aria-current');
+      current = null;
+      schedule();
+    });
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.querySelector('main'));
+  sync();
+})();
+</script></html>

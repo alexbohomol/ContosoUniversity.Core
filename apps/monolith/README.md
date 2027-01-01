@@ -227,6 +227,7 @@ It defines:
 - ECS cluster.
 - ECS/Fargate task definitions for `web`, `mssql`, and `mssql-migrator`.
 - ECS services for the web application and SQL Server container.
+- Web service autoscaling through Application Auto Scaling.
 - CloudWatch log groups.
 - EFS storage for ASP.NET Core Data Protection keys.
 - Cloud Map service discovery for SQL Server.
@@ -241,6 +242,30 @@ The default domain configured in Terraform is:
 qa-aws-ecs.mnlth.university.contoso.name
 ```
 
+### Web autoscaling
+
+Provision creates both ECS services with zero desired tasks. [Terraform](iac/envs/qa-aws-ecs/autoscaling.tf) registers the web scaling target with a minimum of zero and scaling suspended. The [Run workflow](../../.github/workflows/deploy-mnlth-qa-aws-ecs-run.yml) sets the running minimum to 4. Terraform sets the maximum to 10. Rolling deployments can temporarily run additional tasks above that desired count. Only the web service is autoscaled; SQL Server and the one-off migrator are excluded.
+
+The [capacity analysis for #292](https://github.com/alexbohomol/ContosoUniversity.Core/issues/292#issuecomment-8131528325) found that slower new tasks reached latency recovery markers 113–158 seconds after the scaling command, compared with 50–58 seconds to ECS steady state. [ALB slow start](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#slow-start-mode) ramps traffic to new healthy targets over 120 seconds when an established healthy target is available. Initial targets joining an empty group can receive full traffic immediately.
+
+Two target tracking policies use average load across web tasks:
+
+- ALB requests per target: 50 requests per second, expressed as 3,000 requests per target per minute.
+- ECS CPU utilization: 60%.
+
+Either tracking policy can trigger scale-out. Only these two policies control scale-in, and both must allow it. Their scale-out and scale-in cooldowns are 60 and 300 seconds respectively.
+
+A separate CloudWatch alarm triggers a scale-out-only step policy after one breaching minute of ALB traffic. Missing data counts as non-breaching.
+
+| Requests per target in one minute | Average requests/s per target | Requested capacity increase |
+|---|---|---|
+| 3,000 to under 4,500 | 50 to under 75 | 50% |
+| 4,500 or more | 75 or more | 100% |
+
+The step policy has a 120-second cooldown and requests at least one additional task, subject to the 10-task maximum. The one-minute window excludes metric reporting, alarm processing, task startup and ALB slow start. After creation, Terraform preserves the web desired count, scaling minimum, and suspension state managed by Run, Stop, and Application Auto Scaling.
+
+The provisioning identity needs permission to manage the additional CloudWatch alarm.
+
 ### Run workflow
 
 The workflow `MNLTH / qa-aws-ecs / Run` is manually triggered and can:
@@ -249,9 +274,12 @@ The workflow `MNLTH / qa-aws-ecs / Run` is manually triggered and can:
 - start the SQL Server ECS service;
 - run the database migrator as a one-off ECS task;
 - start or update the web ECS service;
-- scale the web service through the `web_desired_count` input.
+- start the web service at the running minimum when stopped, or preserve its current desired count within the running bounds during updates;
+- suspend web autoscaling during deployment and resume it after the service becomes stable.
 
-It also supports an `update_web_only` mode for updating only the web service.
+The `update_web_only` mode skips SQL Server and migration. It requires a nonzero web desired count. Use a full Run after Provision or Stop.
+
+Run requires the Terraform autoscaling target to exist. If deployment fails after scaling is suspended, scaling stays suspended; rerun Run successfully to resume it. The workflow AWS identity needs Application Auto Scaling permissions to describe and register scalable targets in addition to its existing deployment permissions. The provisioner also needs permissions to manage scaling targets and policies, and to create the ECS Application Auto Scaling service-linked role if it does not already exist.
 
 ### Stop workflow
 
@@ -263,6 +291,8 @@ contoso-mnlth-mssql-service -> desired-count 0
 ```
 
 This makes the QA environment suitable for temporary use and cost control.
+
+Stop lowers the scaling minimum to zero and suspends web autoscaling before setting the web count to zero, so the policies cannot restart it. Run and Stop share a workflow concurrency group to prevent overlapping runtime operations.
 
 ## Notes
 

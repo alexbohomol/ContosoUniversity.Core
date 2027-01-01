@@ -1,0 +1,4 @@
+interface:
+  display_name: "ECS Load Test Analysis"
+  short_description: "Find and analyze load tests by time range"
+  default_prompt: "Use $ecs-capacity-analysis to find all test runs in the supplied time range(s) and generate the local capacity handoff."
