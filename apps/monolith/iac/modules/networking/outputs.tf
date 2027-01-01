@@ -1,5 +1,5 @@
 output "vpc_id" {
-    value = aws_vpc.main.id
+  value = aws_vpc.main.id
 }
 
 output "sg_id" {
@@ -7,5 +7,5 @@ output "sg_id" {
 }
 
 output "subnet_ids" {
-    value = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+  value = [aws_subnet.public_a.id, aws_subnet.public_b.id]
 }
