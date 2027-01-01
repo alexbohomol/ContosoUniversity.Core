@@ -16,9 +16,7 @@ apps/monolith
 │   ├── envs
 │   │   └── qa-aws-ecs
 │   └── modules
-│       ├── beanstalk
-│       ├── networking
-│       └── rds-mssql
+│       └── networking
 ├── src
 │   ├── ContosoUniversity.Mvc
 │   ├── ContosoUniversity.Application
