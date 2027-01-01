@@ -14,7 +14,6 @@ apps/monolith
 ├── iac
 │   ├── bootstrap
 │   ├── envs
-│   │   ├── qa-aws-ebt
 │   │   └── qa-aws-ecs
 │   └── modules
 │       ├── beanstalk
