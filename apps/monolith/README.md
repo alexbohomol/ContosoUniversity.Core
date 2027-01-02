@@ -58,6 +58,7 @@ The MVC application registers all data modules in the same process. Controllers 
 The local Docker Compose environment contains:
 
 - `web` — the MVC application.
+- `web-health` — a separate container that checks `http://web:80/health/readiness` with curl. Compose and the browser test fixtures wait for this service to receive HTTP 200.
 - `mssql` — SQL Server container.
 - `mssql-migrator` — database initialization / migration container built from the repository `database` directory.
 - `aspire-dashboard` — .NET Aspire dashboard used as an OTLP endpoint in the local compose setup.
