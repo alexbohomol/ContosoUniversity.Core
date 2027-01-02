@@ -233,6 +233,8 @@ It defines:
 - HTTP-to-HTTPS redirect.
 - Route 53 alias record for the configured domain.
 
+The ECS web service relies on the load balancer's HTTP check of `/health/readiness` on port 80. ECS ignores failed checks for the first 60 seconds after each web task starts. Check target group health when troubleshooting deployments. The web task has no container health check.
+
 The default domain configured in Terraform is:
 
 ```text

@@ -186,16 +186,6 @@ resource "aws_ecs_task_definition" "web_task" {
         { name = "OTEL_EXPORTER_OTLP_HEADERS", value = var.otel_exporter_otlp_headers },
         { name = "OTEL_METRIC_EXPORT_INTERVAL", value = tostring(var.otel_metric_export_interval) }
       ]
-      healthCheck = {
-        command = [
-          "CMD-SHELL",
-          "curl --fail http://localhost:80/health/readiness || exit 1"
-        ]
-        interval    = 5
-        timeout     = 5
-        retries     = 10
-        startPeriod = 5
-      }
       logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -351,6 +341,8 @@ resource "aws_ecs_service" "web_service" {
   desired_count   = 0
   launch_type     = "FARGATE"
 
+  health_check_grace_period_seconds = 60
+
   lifecycle {
     # Run, Stop and Application Auto Scaling own the count after service creation.
     ignore_changes = [desired_count]
@@ -391,7 +383,10 @@ resource "aws_lb_target_group" "web_tg" {
   slow_start = 120
 
   health_check {
+    protocol            = "HTTP"
+    port                = "traffic-port"
     path                = "/health/readiness"
+    matcher             = "200"
     interval            = 15
     timeout             = 5
     healthy_threshold   = 2
